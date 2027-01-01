@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login · What's Happening Nagpur</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-glow: radial-gradient(circle at 50% 0%, #3a2614 0%, #1b1209 42%, #0b0805 100%);
+      --card: rgba(28,23,18,0.92);
+      --border: rgba(255,255,255,0.12);
+      --text: #faf6f0;
+      --muted: #b3a796;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #140e09;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%; max-width: 410px;
+      background: var(--bg-glow);
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      padding: 28px 24px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+    }
+    .brand { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+    .brand h1 { font-size: 20px; font-weight: 800; }
+    .brand span { color: var(--amber); }
+    .back-link { color: var(--muted); text-decoration: none; font-size: 13px; }
+    .tabs {
+      display: flex; background: rgba(255,255,255,0.07);
+      border-radius: 999px; padding: 4px; margin: 16px 0 20px;
+    }
+    .tab {
+      flex: 1; padding: 10px; border-radius: 999px; border: none;
+      background: transparent; color: var(--muted); font-weight: 600; cursor: pointer;
+    }
+    .tab.active { background: var(--amber); color: #120c05; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .field input, .field select {
+      width: 100%; padding: 13px 15px; border-radius: 14px;
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+      color: var(--text); font-size: 14px; outline: none;
+    }
+    .field select option { background: #1c1712; color: #fff; }
+    .btn {
+      width: 100%; padding: 14px; border-radius: 999px; border: none;
+      background: var(--amber); color: #120c05; font-size: 15px; font-weight: 800;
+      cursor: pointer; margin-top: 6px;
+    }
+    .msg {
+      margin-top: 14px; padding: 11px 14px; border-radius: 12px; font-size: 13px; display: none;
+    }
+    .msg.ok { display: block; background: rgba(34,197,94,0.18); color: #86efac; }
+    .msg.err { display: block; background: rgba(239,68,68,0.18); color: #fca5a5; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 16px; text-align: center; line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand">
+      <h1>What's Happening <span>Nagpur</span></h1>
+      <a href="index.html" class="back-link">← Home</a>
+    </div>
+    <p style="font-size:13px;color:var(--muted);">Sign in or register to receive your password directly on email.</p>
+
+    <div class="tabs">
+      <button class="tab active" id="tabLogin" onclick="switchMode('login')">Login</button>
+      <button class="tab" id="tabReg" onclick="switchMode('register')">Register</button>
+    </div>
+
+    <div id="loginForm">
+      <div class="field"><label>Email</label><input id="logEmail" type="email" placeholder="you@gmail.com" /></div>
+      <div class="field"><label>Password (sent to your email)</label><input id="logPwd" type="password" placeholder="Enter password" /></div>
+      <button class="btn" onclick="doLogin()">Login</button>
+    </div>
+
+    <div id="regForm" style="display:none;">
+      <div class="field"><label>Full Name</label><input id="regName" placeholder="Aviral Pathak" /></div>
+      <div class="field"><label>Email</label><input id="regEmail" type="email" placeholder="you@gmail.com" /></div>
+      <div class="field"><label>Phone (Optional)</label><input id="regPhone" placeholder="+91 98XXXXXX10" /></div>
+      <div class="field"><label>Locality</label><input id="regLocality" placeholder="Dharampeth, Nagpur" /></div>
+      <div class="field">
+        <label>Account Type</label>
+        <select id="regRole">
+          <option value="attendee">Attendee (Discover & Book Events)</option>
+          <option value="host">Event Host / Organizer (Create Events & Forms)</option>
+        </select>
+      </div>
+      <button class="btn" onclick="doRegister()">Register & Email Password</button>
+    </div>
+
+    <div id="msgBox" class="msg"></div>
+    <div class="hint">Your credentials are securely stored on our server and never shown in the UI.</div>
+  </div>
+
+  <script>
+    // PASTE YOUR DEPLOYED APPS SCRIPT WEB APP URL
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec';
+
+    function switchMode(m) {
+      document.getElementById('tabLogin').classList.toggle('active', m === 'login');
+      document.getElementById('tabReg').classList.toggle('active', m === 'register');
+      document.getElementById('loginForm').style.display = m === 'login' ? 'block' : 'none';
+      document.getElementById('regForm').style.display = m === 'register' ? 'block' : 'none';
+      document.getElementById('msgBox').style.display = 'none';
+    }
+
+    function showMsg(type, text) {
+      const box = document.getElementById('msgBox');
+      box.className = 'msg ' + type;
+      box.textContent = text;
+    }
+
+    async function doRegister() {
+      const name = document.getElementById('regName').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const phone = document.getElementById('regPhone').value.trim();
+      const locality = document.getElementById('regLocality').value.trim();
+      const role = document.getElementById('regRole').value;
+      if (!name || !email) return showMsg('err', 'Please enter both name and email.');
+      showMsg('ok', 'Registering and emailing your login credentials...');
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'register', name, email, phone, locality, role })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          showMsg('ok', data.message);
+          setTimeout(() => switchMode('login'), 1800);
+        } else showMsg('err', data.error || 'Could not register.');
+      } catch (e) {
+        showMsg('err', 'Network error. Check your Apps Script Web App URL.');
+      }
+    }
+
+    async function doLogin() {
+      const email = document.getElementById('logEmail').value.trim();
+      const password = document.getElementById('logPwd').value.trim();
+      if (!email || !password) return showMsg('err', 'Enter email and password.');
+      showMsg('ok', 'Verifying login...');
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'login', email, password })
+        });
+        const data = await res.json();
+        if (data.ok && data.user) {
+          localStorage.setItem('whn_user', JSON.stringify(data.user));
+          window.location.href = data.user.role === 'host' ? 'host.html' : 'index.html';
+        } else showMsg('err', data.error || 'Invalid email or password.');
+      } catch (e) {
+        showMsg('err', 'Network error. Check your Apps Script Web App URL.');
+      }
+    }
+  </script>
+</body>
+</html>
