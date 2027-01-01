@@ -1,0 +1,8 @@
+{
+  "name": "What's Happening Nagpur",
+  "short_name": "WHN Nagpur",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0e0a06",
+  "theme_color": "#f59e0b"
+}
