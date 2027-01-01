@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Host Studio · What's Happening Nagpur</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-glow: radial-gradient(circle at 50% 0%, #3a2614 0%, #160f08 45%, #0b0805 100%);
+      --card: rgba(28,23,18,0.92);
+      --border: rgba(255,255,255,0.12);
+      --text: #faf6f0;
+      --muted: #b3a796;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: #140e09; color: var(--text); min-height: 100vh; padding: 20px; }
+    .wrap { max-width: 960px; margin: auto; }
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; flex-wrap: wrap; gap: 12px; }
+    .top h1 { font-size: 22px; font-weight: 800; }
+    .top span { color: var(--amber); }
+    .nav-links { display: flex; gap: 10px; }
+    .pill { padding: 9px 18px; border-radius: 999px; border: 1px solid var(--border); background: rgba(255,255,255,0.06); color: #fff; text-decoration: none; font-size: 13px; cursor: pointer; }
+    .pill.amber { background: var(--amber); color: #120c05; border-color: var(--amber); font-weight: 700; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 22px; margin-bottom: 20px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
+    .field { margin-bottom: 13px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    .field input, .field select, .field textarea { width: 100%; padding: 11px 13px; border-radius: 12px; background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: #fff; font-size: 14px; outline: none; }
+    .builder-item {
+      background: rgba(255,255,255,0.05); border: 1px dashed rgba(245,158,11,0.45);
+      border-radius: 14px; padding: 12px; margin-bottom: 10px;
+      display: flex; align-items: center; gap: 10px; cursor: grab;
+    }
+    .builder-item:active { cursor: grabbing; opacity: 0.7; }
+    .drag-handle { font-size: 18px; color: var(--amber); user-select: none; }
+    .preview-img { width: 100%; max-height: 200px; object-fit: cover; border-radius: 14px; margin-top: 10px; display: none; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--amber); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <h1>Host Studio · <span>What's Happening Nagpur</span></h1>
+      <div class="nav-links">
+        <a href="index.html" class="pill">← Attendee View</a>
+        <a href="login.html" class="pill" id="hostBadge">Login</a>
+      </div>
+    </div>
+
+    <!-- Create Event + Sheet Image Upload -->
+    <div class="card">
+      <h2 style="font-size:18px;margin-bottom:14px;">1. Create Event (Images saved directly in Google Sheets)</h2>
+      <div class="grid-2">
+        <div class="field"><label>Event Title</label><input id="evTitle" placeholder="AI & Startup Meetup Nagpur" /></div>
+        <div class="field"><label>Category</label>
+          <select id="evCat"><option>Networking</option><option>Workshops</option><option>Open Mics</option><option>College</option><option>Exhibitions</option></select>
+        </div>
+        <div class="field"><label>Venue & Address</label><input id="evVenue" placeholder="Dharampeth, Nagpur" /></div>
+        <div class="field"><label>Locality</label><input id="evLoc" placeholder="Dharampeth" /></div>
+        <div class="field"><label>Date</label><input id="evDate" type="date" /></div>
+        <div class="field"><label>Time</label><input id="evTime" type="time" /></div>
+        <div class="field"><label>Ticket Price (₹, 0 = Free)</label><input id="evPrice" type="number" value="0" /></div>
+        <div class="field"><label>Total Slots</label><input id="evSlots" type="number" value="50" /></div>
+      </div>
+      <div class="field"><label>Description</label><textarea id="evDesc" rows="3" placeholder="Tell attendees what to expect..."></textarea></div>
+      <div class="field">
+        <label>Event Cover Image (auto-compressed & stored in Google Sheet)</label>
+        <input id="evImgFile" type="file" accept="image/*" onchange="handleFilePreview(event)" />
+        <img id="imgPreview" class="preview-img" />
+      </div>
+    </div>
+
+    <!-- Drag-and-Drop Form Builder -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+        <h2 style="font-size:18px;">2. Drag-and-Drop Registration Form Builder</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="pill" onclick="addField('text')">+ Short Text</button>
+          <button class="pill" onclick="addField('textarea')">+ Long Text</button>
+          <button class="pill" onclick="addField('select')">+ Dropdown</button>
+          <button class="pill" onclick="addField('tel')">+ Phone</button>
+        </div>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Drag items by the ⋮⋮ handle to reorder how attendees fill your form.</p>
+      <div id="builderList"></div>
+      <button class="pill amber" style="width:100%;padding:14px;margin-top:12px;" onclick="publishEvent()">🚀 Publish Event & Upload Image to Sheet</button>
+      <div id="hostStatus" style="margin-top:12px;font-size:13px;color:var(--amber);"></div>
+    </div>
+
+    <!-- Manage Events & Responses -->
+    <div class="card">
+      <h2 style="font-size:18px;margin-bottom:12px;">3. My Events & Attendee Responses</h2>
+      <div id="myEventsList"></div>
+      <div id="responsesBox" style="margin-top:16px;"></div>
+    </div>
+
+    <!-- Quick Booking ID Check-In -->
+    <div class="card">
+      <h2 style="font-size:18px;margin-bottom:12px;">4. Quick Check-In Validator</h2>
+      <div style="display:flex;gap:10px;">
+        <input id="checkinId" placeholder="Enter Booking ID (e.g. WHN-2027-12345)" style="flex:1;padding:12px;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid var(--border);color:#fff;" />
+        <button class="pill amber" onclick="verifyCheckin()">Check In</button>
+      </div>
+      <div id="checkinResult" style="margin-top:10px;font-size:13px;"></div>
+    </div>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec';
+    let currentUser = JSON.parse(localStorage.getItem('whn_user') || 'null');
+    if (currentUser) document.getElementById('hostBadge').textContent = currentUser.name;
+
+    let compressedDataUrl = '';
+    let formFields = [
+      { id: 'f1', label: 'College / Organization', type: 'text', required: true, options: '' },
+      { id: 'f2', label: 'What do you expect from this event?', type: 'textarea', required: false, options: '' }
+    ];
+    let dragIdx = null;
+
+    function handleFilePreview(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxW = 720;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          compressedDataUrl = canvas.toDataURL('image/jpeg', 0.7);
+          const prev = document.getElementById('imgPreview');
+          prev.src = compressedDataUrl;
+          prev.style.display = 'block';
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function addField(type) {
+      formFields.push({
+        id: 'f' + Date.now(),
+        label: type === 'select' ? 'Select Track' : 'Custom Question',
+        type, required: false, options: type === 'select' ? 'Option A, Option B' : ''
+      });
+      renderBuilder();
+    }
+
+    function renderBuilder() {
+      const list = document.getElementById('builderList');
+      list.innerHTML = formFields.map((f, idx) => `
+        <div class="builder-item" draggable="true"
+          ondragstart="dragIdx=${idx}"
+          ondragover="event.preventDefault()"
+          ondrop="dropField(${idx})">
+          <span class="drag-handle">⋮⋮</span>
+          <input value="${f.label}" onchange="formFields[${idx}].label=this.value" style="flex:2;padding:8px;border-radius:8px;background:#140e09;border:1px solid var(--border);color:#fff;" />
+          ${f.type === 'select' ? `<input value="${f.options}" placeholder="Opt1, Opt2" onchange="formFields[${idx}].options=this.value" style="flex:2;padding:8px;border-radius:8px;background:#140e09;border:1px solid var(--border);color:#fff;" />` : `<span style="font-size:11px;color:var(--muted);">${f.type}</span>`}
+          <label style="font-size:11px;white-space:nowrap;"><input type="checkbox" ${f.required ? 'checked' : ''} onchange="formFields[${idx}].required=this.checked" /> Req</label>
+          <button class="pill" onclick="formFields.splice(${idx},1);renderBuilder()">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function dropField(targetIdx) {
+      if (dragIdx === null || dragIdx === targetIdx) return;
+      const moved = formFields.splice(dragIdx, 1)[0];
+      formFields.splice(targetIdx, 0, moved);
+      dragIdx = null;
+      renderBuilder();
+    }
+
+    async function publishEvent() {
+      if (!currentUser) { alert('Please login first on login.html'); return; }
+      const status = document.getElementById('hostStatus');
+      status.textContent = 'Saving event...';
+      let imageId = '';
+      if (compressedDataUrl) {
+        status.textContent = 'Uploading compressed image directly to Google Sheet...';
+        const imgRes = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'uploadImage', fileName: 'cover.jpg', dataUrl: compressedDataUrl, uploadedBy: currentUser.email })
+        });
+        const imgData = await imgRes.json();
+        if (imgData.ok) imageId = imgData.imageId;
+      }
+
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'createEvent',
+          hostEmail: currentUser.email,
+          title: document.getElementById('evTitle').value.trim(),
+          category: document.getElementById('evCat').value,
+          venue: document.getElementById('evVenue').value.trim(),
+          locality: document.getElementById('evLoc').value.trim(),
+          date: document.getElementById('evDate').value,
+          time: document.getElementById('evTime').value,
+          price: Number(document.getElementById('evPrice').value || 0),
+          totalSlots: Number(document.getElementById('evSlots').value || 50),
+          description: document.getElementById('evDesc').value.trim(),
+          imageId,
+          formSchema: formFields
+        })
+      });
+      const data = await res.json();
+      status.textContent = data.ok ? '✅ Event published & live on index.html!' : '❌ ' + data.error;
+      loadHostEvents();
+    }
+
+    async function loadHostEvents() {
+      if (!currentUser) return;
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'getHostEvents', hostEmail: currentUser.email })
+      });
+      const data = await res.json();
+      const box = document.getElementById('myEventsList');
+      if (!data.ok || !data.events.length) { box.innerHTML = '<p style="color:var(--muted);font-size:13px;">No events created yet.</p>'; return; }
+      box.innerHTML = data.events.map(ev => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;border-bottom:1px solid var(--border);">
+          <div><strong>${ev.title}</strong><div style="font-size:12px;color:var(--muted);">${ev.date} · ${ev.bookedSlots}/${ev.totalSlots} booked</div></div>
+          <button class="pill" onclick="viewResponses('${ev.id}', '${ev.title.replace(/'/g,'')}')">View Responses</button>
+        </div>
+      `).join('');
+    }
+
+    async function viewResponses(eventId, title) {
+      const res = await fetch(APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'getEventResponses', eventId }) });
+      const data = await res.json();
+      const box = document.getElementById('responsesBox');
+      if (!data.ok || !data.responses.length) { box.innerHTML = `<p style="color:var(--muted);font-size:13px;">No responses for ${title} yet.</p>`; return; }
+      box.innerHTML = `<h3>Responses: ${title}</h3><table><tr><th>Booking ID</th><th>Name</th><th>Email</th><th>Checked In</th><th>Answers</th></tr>` +
+        data.responses.map(r => `<tr><td>${r.bookingId}</td><td>${r.userName}</td><td>${r.userEmail}</td><td>${r.checkedIn}</td><td>${JSON.stringify(r.answers)}</td></tr>`).join('') + `</table>`;
+    }
+
+    async function verifyCheckin() {
+      const id = document.getElementById('checkinId').value.trim();
+      const res = await fetch(APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'checkin', bookingId: id }) });
+      const data = await res.json();
+      document.getElementById('checkinResult').textContent = data.ok ? `✅ Checked in: ${data.attendee} (${data.eventTitle})` : `❌ ${data.error}`;
+    }
+
+    renderBuilder();
+    loadHostEvents();
+  </script>
+</body>
+</html>
