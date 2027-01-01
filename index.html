@@ -5,742 +5,298 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>What's Happening Nagpur</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
-      --bg: #0e0a06;
       --bg-glow: radial-gradient(circle at 50% 0%, #3a2614 0%, #1b1209 42%, #0b0805 100%);
-      --card: rgba(28, 23, 18, 0.88);
-      --card-solid: #1c1712;
-      --glass: rgba(255, 255, 255, 0.08);
-      --border: rgba(255, 255, 255, 0.12);
+      --card: rgba(28,23,18,0.88);
+      --border: rgba(255,255,255,0.12);
       --text: #faf6f0;
       --muted: #b3a796;
       --amber: #f59e0b;
-      --amber-bright: #ff9d00;
-      --white: #ffffff;
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: 'Inter', sans-serif;
-      background: #1d150e;
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-    }
-
-    .app-shell {
-      width: 100%;
-      max-width: 430px;
-      min-height: 100vh;
-      background: var(--bg-glow);
-      position: relative;
-      overflow-x: hidden;
-      padding-bottom: 100px;
-    }
-
-    /* Top Bar */
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 18px 20px 14px;
-    }
-    .avatar-btn {
-      width: 42px; height: 42px; border-radius: 50%;
-      background: linear-gradient(135deg, #f59e0b, #7c4a12);
-      border: 2px solid rgba(255,255,255,0.2);
-      color: #fff; font-weight: 700; font-size: 15px;
-      display: flex; align-items: center; justify-content: center;
-      cursor: pointer;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: #1d150e; color: var(--text); min-height: 100vh; display: flex; justify-content: center; }
+    .app-shell { width: 100%; max-width: 430px; min-height: 100vh; background: var(--bg-glow); position: relative; padding-bottom: 100px; overflow-x: hidden; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 14px; }
+    .avatar-btn { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg,#f59e0b,#7c4a12); border: 2px solid rgba(255,255,255,0.2); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer; text-decoration: none; }
     .top-actions { display: flex; gap: 10px; }
-    .icon-pill {
-      width: 42px; height: 42px; border-radius: 50%;
-      background: rgba(255,255,255,0.08);
-      border: 1px solid var(--border);
-      color: var(--text);
-      display: flex; align-items: center; justify-content: center;
-      cursor: pointer; position: relative; font-size: 17px;
-      backdrop-filter: blur(12px);
-    }
-    .notif-dot {
-      position: absolute; top: 9px; right: 10px;
-      width: 7px; height: 7px; border-radius: 50%; background: var(--amber);
-    }
-
-    /* Search */
+    .icon-pill { width: 42px; height: 42px; border-radius: 50%; background: rgba(255,255,255,0.08); border: 1px solid var(--border); color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; text-decoration: none; }
     .search-wrap { padding: 4px 20px 16px; }
-    .search-bar {
-      display: flex; align-items: center; gap: 10px;
-      background: rgba(255,255,255,0.07);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 8px 6px 6px;
-      backdrop-filter: blur(14px);
-    }
-    .search-icon-badge {
-      width: 36px; height: 36px; border-radius: 50%;
-      background: var(--amber); color: #120c05;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 16px; flex-shrink: 0; font-weight: 700;
-    }
-    .search-bar input {
-      flex: 1; background: transparent; border: none; outline: none;
-      color: var(--text); font-size: 14px;
-    }
-    .search-bar input::placeholder { color: #9c8e7c; }
-    .filter-btn {
-      width: 34px; height: 34px; border-radius: 50%;
-      background: rgba(255,255,255,0.06); border: none; color: var(--text);
-      cursor: pointer; font-size: 15px;
-    }
-
-    /* Category Pills */
-    .cat-row {
-      display: flex; gap: 10px; padding: 0 20px 20px;
-      overflow-x: auto; scrollbar-width: none;
-    }
-    .cat-row::-webkit-scrollbar { display: none; }
-    .cat-pill {
-      padding: 10px 22px; border-radius: 999px;
-      background: rgba(255,255,255,0.07);
-      border: 1px solid var(--border);
-      color: #d6cbb8; font-size: 13px; font-weight: 500;
-      white-space: nowrap; cursor: pointer;
-    }
-    .cat-pill.active {
-      background: rgba(245, 158, 11, 0.2);
-      border-color: var(--amber);
-      color: #fff; font-weight: 600;
-    }
-
-    /* Section Header */
-    .sec-head {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0 20px 12px;
-    }
+    .search-bar { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.07); border: 1px solid var(--border); border-radius: 999px; padding: 6px 8px 6px 6px; }
+    .search-icon { width: 36px; height: 36px; border-radius: 50%; background: var(--amber); color: #120c05; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+    .search-bar input { flex: 1; background: transparent; border: none; outline: none; color: var(--text); font-size: 14px; }
+    .cat-row { display: flex; gap: 10px; padding: 0 20px 20px; overflow-x: auto; scrollbar-width: none; }
+    .cat-pill { padding: 10px 20px; border-radius: 999px; background: rgba(255,255,255,0.07); border: 1px solid var(--border); color: #d6cbb8; font-size: 13px; white-space: nowrap; cursor: pointer; }
+    .cat-pill.active { background: rgba(245,158,11,0.22); border-color: var(--amber); color: #fff; font-weight: 600; }
+    .sec-head { display: flex; justify-content: space-between; padding: 0 20px 12px; }
     .sec-head h2 { font-size: 18px; font-weight: 700; }
-    .sec-head span { font-size: 13px; color: var(--muted); cursor: pointer; }
-
-    /* Hero Featured Card */
-    .hero-card {
-      margin: 0 20px 24px;
-      border-radius: 26px;
-      overflow: hidden;
-      position: relative;
-      height: 225px;
-      border: 1px solid var(--border);
-      cursor: pointer;
-    }
-    .hero-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .hero-overlay {
-      position: absolute; inset: 0;
-      background: linear-gradient(95deg, rgba(14,10,6,0.92) 0%, rgba(14,10,6,0.62) 55%, rgba(14,10,6,0.18) 100%);
-      padding: 20px;
-      display: flex; flex-direction: column; justify-content: space-between;
-    }
-    .slot-label { font-size: 11px; color: #f6d59c; font-weight: 600; letter-spacing: 0.3px; }
-    .hero-title { font-size: 21px; font-weight: 800; line-height: 1.2; max-width: 220px; margin-top: 6px; }
-    .hero-sub { font-size: 12px; color: #cfc3b3; max-width: 210px; margin-top: 8px; line-height: 1.4; }
-    .btn-white {
-      align-self: flex-start;
-      background: #fff; color: #120c05;
-      border: none; border-radius: 999px;
-      padding: 10px 22px; font-size: 13px; font-weight: 700;
-      cursor: pointer;
-    }
-
-    /* All Events Grid */
-    .events-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
-      padding: 0 20px;
-    }
-    .ev-card {
-      border-radius: 22px; overflow: hidden;
-      position: relative; height: 210px;
-      border: 1px solid var(--border);
-      background: var(--card-solid);
-      cursor: pointer;
-    }
+    .hero-card { margin: 0 20px 24px; border-radius: 26px; overflow: hidden; position: relative; height: 220px; border: 1px solid var(--border); cursor: pointer; }
+    .hero-card img { width: 100%; height: 100%; object-fit: cover; }
+    .hero-overlay { position: absolute; inset: 0; background: linear-gradient(95deg,rgba(14,10,6,0.92),rgba(14,10,6,0.55) 60%,rgba(14,10,6,0.18)); padding: 20px; display: flex; flex-direction: column; justify-content: space-between; }
+    .btn-white { align-self: flex-start; background: #fff; color: #120c05; border: none; border-radius: 999px; padding: 10px 22px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .events-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 0 20px; }
+    .ev-card { border-radius: 22px; overflow: hidden; position: relative; height: 205px; border: 1px solid var(--border); background: #1c1712; cursor: pointer; }
     .ev-card img { width: 100%; height: 100%; object-fit: cover; }
-    .ev-top {
-      position: absolute; top: 10px; left: 10px; right: 10px;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .slot-badge {
-      background: rgba(14,10,6,0.65); backdrop-filter: blur(8px);
-      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600;
-    }
-    .heart-btn {
-      width: 28px; height: 28px; border-radius: 50%;
-      background: rgba(255,255,255,0.22); backdrop-filter: blur(8px);
-      border: none; color: #fff; font-size: 13px; cursor: pointer;
-    }
-    .ev-bottom {
-      position: absolute; bottom: 0; left: 0; right: 0;
-      padding: 28px 12px 12px;
-      background: linear-gradient(to top, rgba(14,10,6,0.95) 0%, transparent 100%);
-    }
-    .ev-name { font-size: 13px; font-weight: 700; line-height: 1.25; }
+    .ev-top { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; }
+    .slot-badge { background: rgba(14,10,6,0.68); padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .ev-bottom { position: absolute; bottom: 0; left: 0; right: 0; padding: 24px 12px 12px; background: linear-gradient(to top,rgba(14,10,6,0.95),transparent); }
+    .ev-name { font-size: 13px; font-weight: 700; }
     .ev-meta { font-size: 11px; color: var(--amber); margin-top: 3px; font-weight: 600; }
-
-    /* Floating Bottom Nav */
-    .bottom-nav {
-      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
-      width: calc(100% - 40px); max-width: 390px;
-      background: rgba(24, 18, 12, 0.78);
-      backdrop-filter: blur(18px);
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 999px;
-      padding: 8px 12px;
-      display: flex; justify-content: space-between; align-items: center;
-      z-index: 40;
-    }
-    .nav-btn {
-      width: 48px; height: 42px; border-radius: 999px;
-      border: none; background: transparent; color: #c7bba9;
-      font-size: 19px; cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .nav-btn.active { background: #ffffff; color: #120c05; }
-
-    /* Fullscreen Sheet Views (Detail, Booking, Tickets, Auth) */
-    .screen {
-      display: none;
-      position: fixed; inset: 0;
-      background: var(--bg-glow);
-      z-index: 60;
-      overflow-y: auto;
-    }
+    .bottom-nav { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); width: calc(100% - 40px); max-width: 390px; background: rgba(24,18,12,0.82); backdrop-filter: blur(18px); border: 1px solid var(--border); border-radius: 999px; padding: 8px 12px; display: flex; justify-content: space-between; z-index: 40; }
+    .nav-btn { width: 48px; height: 42px; border-radius: 999px; border: none; background: transparent; color: #c7bba9; font-size: 18px; cursor: pointer; text-decoration: none; display: flex; align-items: center; justify-content: center; }
+    .nav-btn.active { background: #fff; color: #120c05; }
+    .screen { display: none; position: fixed; inset: 0; background: var(--bg-glow); z-index: 60; overflow-y: auto; }
     .screen.open { display: flex; justify-content: center; }
-    .screen-inner {
-      width: 100%; max-width: 430px; min-height: 100vh;
-      padding-bottom: 110px; position: relative;
-    }
-
-    /* Event Detail */
-    .detail-hero { position: relative; height: 300px; }
+    .screen-inner { width: 100%; max-width: 430px; min-height: 100vh; padding-bottom: 110px; position: relative; }
+    .detail-hero { position: relative; height: 280px; }
     .detail-hero img { width: 100%; height: 100%; object-fit: cover; }
-    .detail-nav {
-      position: absolute; top: 18px; left: 18px; right: 18px;
-      display: flex; justify-content: space-between;
-    }
-    .detail-body {
-      margin-top: -36px; position: relative;
-      background: linear-gradient(180deg, rgba(24,18,12,0.96) 0%, #0e0a06 100%);
-      border-radius: 30px 30px 0 0;
-      padding: 24px 20px;
-      border-top: 1px solid var(--border);
-    }
-    .tag-row { display: flex; gap: 8px; margin-bottom: 10px; }
-    .tag-chip {
-      padding: 5px 12px; border-radius: 999px;
-      background: rgba(255,255,255,0.08); border: 1px solid var(--border);
-      font-size: 10px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase;
-    }
-    .info-card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 20px; padding: 14px 16px;
-      display: flex; align-items: center; gap: 14px; margin-top: 12px;
-    }
-    .info-icon {
-      width: 40px; height: 40px; border-radius: 50%;
-      background: rgba(255,255,255,0.08);
-      display: flex; align-items: center; justify-content: center; font-size: 18px;
-    }
-    .sticky-cta {
-      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-      width: 100%; max-width: 430px;
-      background: rgba(14,10,6,0.94); backdrop-filter: blur(14px);
-      border-top: 1px solid var(--border);
-      padding: 16px 20px 24px;
-      display: flex; align-items: center; justify-content: space-between;
-    }
-    .btn-amber {
-      background: var(--amber); color: #120c05;
-      border: none; border-radius: 999px;
-      padding: 14px 32px; font-size: 15px; font-weight: 800;
-      cursor: pointer;
-    }
+    .detail-nav { position: absolute; top: 18px; left: 18px; right: 18px; display: flex; justify-content: space-between; }
+    .detail-body { margin-top: -32px; position: relative; background: #140e09; border-radius: 28px 28px 0 0; padding: 22px 20px; border-top: 1px solid var(--border); }
+    .summary-card { margin: 12px 20px; background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 15px; }
+    .sum-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); padding: 5px 0; }
+    .sum-row.total { color: #fff; font-weight: 700; font-size: 16px; border-top: 1px solid var(--border); margin-top: 8px; padding-top: 10px; }
+    .btn-amber { background: var(--amber); color: #120c05; border: none; border-radius: 999px; padding: 14px 30px; font-size: 15px; font-weight: 800; cursor: pointer; }
     .btn-amber.full { width: 100%; }
-
-    /* Booking Screen */
-    .booking-header {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 20px;
-    }
-    .summary-card {
-      margin: 0 20px 16px;
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 22px; padding: 16px;
-    }
-    .sum-row {
-      display: flex; justify-content: space-between;
-      font-size: 13px; color: var(--muted); padding: 6px 0;
-    }
-    .sum-row.total {
-      color: var(--text); font-weight: 700; font-size: 16px;
-      border-top: 1px solid var(--border); margin-top: 8px; padding-top: 12px;
-    }
-
-    /* Auth Modal */
-    .auth-box {
-      margin: 60px 20px 20px;
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 26px; padding: 26px 22px;
-    }
-    .auth-tabs {
-      display: flex; background: rgba(255,255,255,0.06);
-      border-radius: 999px; padding: 4px; margin: 18px 0;
-    }
-    .auth-tab {
-      flex: 1; padding: 10px; border-radius: 999px; border: none;
-      background: transparent; color: var(--muted); font-weight: 600; cursor: pointer;
-    }
-    .auth-tab.active { background: var(--amber); color: #120c05; }
-    .field { margin-bottom: 14px; }
-    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-    .field input {
-      width: 100%; padding: 13px 16px; border-radius: 14px;
-      background: rgba(255,255,255,0.06); border: 1px solid var(--border);
-      color: var(--text); font-size: 14px; outline: none;
-    }
-    .toast {
-      margin-top: 12px; font-size: 13px; padding: 10px 14px;
-      border-radius: 12px; display: none;
-    }
-    .toast.ok { display: block; background: rgba(34,197,94,0.18); color: #86efac; }
-    .toast.err { display: block; background: rgba(239,68,68,0.18); color: #fca5a5; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    .field input, .field textarea, .field select { width: 100%; padding: 11px 13px; border-radius: 12px; background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: #fff; font-size: 14px; outline: none; }
+    .sticky-cta { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; background: rgba(14,10,6,0.95); border-top: 1px solid var(--border); padding: 14px 20px 22px; display: flex; justify-content: space-between; align-items: center; }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Bar -->
     <div class="topbar">
-      <div class="avatar-btn" id="avatarBtn" onclick="openAuth()">A</div>
+      <a href="login.html" class="avatar-btn" id="avatarBtn">G</a>
       <div class="top-actions">
+        <a href="host.html" class="icon-pill" title="Host Studio">➕</a>
         <button class="icon-pill" onclick="openTickets()" title="My Tickets">🎟️</button>
-        <button class="icon-pill" onclick="alert('All caught up! New Nagpur events drop every Friday.')">
-          🔔<span class="notif-dot"></span>
-        </button>
       </div>
     </div>
 
-    <!-- Search -->
     <div class="search-wrap">
       <div class="search-bar">
-        <div class="search-icon-badge">🔍</div>
+        <div class="search-icon">🔍</div>
         <input id="searchInput" type="text" placeholder="Search events, venues, or more" oninput="renderHome()" />
-        <button class="filter-btn" onclick="renderHome()">⚙️</button>
       </div>
     </div>
 
-    <!-- Category Pills -->
-    <div class="cat-row" id="catRow">
-      <div class="cat-pill active" onclick="setCat('All', this)">Events</div>
+    <div class="cat-row">
+      <div class="cat-pill active" onclick="setCat('All', this)">All</div>
       <div class="cat-pill" onclick="setCat('Workshops', this)">Workshops</div>
       <div class="cat-pill" onclick="setCat('Open Mics', this)">Open Mics</div>
       <div class="cat-pill" onclick="setCat('Networking', this)">Networking</div>
       <div class="cat-pill" onclick="setCat('College', this)">College</div>
     </div>
 
-    <!-- Popular Events -->
-    <div class="sec-head">
-      <h2>Popular Events</h2>
-      <span onclick="setCat('All', document.querySelector('.cat-pill'))">View All</span>
-    </div>
-
-    <div class="hero-card" onclick="openDetail(EVENTS[0].id)">
-      <img src="https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=900&q=80" alt="Featured Event" />
+    <div class="sec-head"><h2>Popular Events</h2></div>
+    <div class="hero-card" onclick="EVENTS[0] && openDetail(EVENTS[0].id)">
+      <img id="heroImg" src="https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=900&q=80" />
       <div class="hero-overlay">
         <div>
-          <div class="slot-label">20 Slots Available</div>
-          <div class="hero-title">Where Nagpur Finds Its Vibe</div>
-          <div class="hero-sub">Find events, connect, and experience the city every weekend.</div>
+          <div style="font-size:11px;color:#f6d59c;font-weight:600;">Live in Nagpur</div>
+          <div style="font-size:21px;font-weight:800;max-width:220px;margin-top:6px;">Where Nagpur Finds Its Vibe</div>
+          <div style="font-size:12px;color:#cfc3b3;max-width:210px;margin-top:6px;">Discover workshops, open mics & meetups.</div>
         </div>
         <button class="btn-white">Explore</button>
       </div>
     </div>
 
-    <!-- All Events -->
-    <div class="sec-head">
-      <h2>All Events</h2>
-      <span>View All</span>
-    </div>
+    <div class="sec-head"><h2>All Events</h2></div>
     <div class="events-grid" id="eventsGrid"></div>
 
-    <!-- Floating Bottom Nav -->
     <div class="bottom-nav">
-      <button class="nav-btn active" onclick="closeAllScreens()">🏠</button>
+      <button class="nav-btn active" onclick="closeScreens()">🏠</button>
       <button class="nav-btn" onclick="openTickets()">🎟️</button>
-      <button class="nav-btn" onclick="alert('Saved events synced to your profile.')">🔖</button>
-      <button class="nav-btn" onclick="openAuth()">👤</button>
+      <a href="host.html" class="nav-btn" title="Host Studio">🛠️</a>
+      <a href="login.html" class="nav-btn" title="Account">👤</a>
     </div>
   </div>
 
-  <!-- Event Detail Screen -->
-  <div class="screen" id="detailScreen">
-    <div class="screen-inner" id="detailContent"></div>
-  </div>
-
-  <!-- Booking Screen -->
-  <div class="screen" id="bookingScreen">
-    <div class="screen-inner" id="bookingContent"></div>
-  </div>
-
-  <!-- My Tickets Screen -->
+  <div class="screen" id="detailScreen"><div class="screen-inner" id="detailContent"></div></div>
+  <div class="screen" id="bookingScreen"><div class="screen-inner" id="bookingContent"></div></div>
   <div class="screen" id="ticketsScreen">
     <div class="screen-inner">
-      <div class="booking-header">
-        <button class="icon-pill" onclick="closeAllScreens()">←</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:20px;">
+        <button class="icon-pill" onclick="closeScreens()">←</button>
         <h3>My Tickets</h3>
         <div style="width:42px;"></div>
       </div>
-      <div id="ticketsList" style="padding:0 20px;"></div>
-    </div>
-  </div>
-
-  <!-- Auth Screen (Register / Login via Google Sheets) -->
-  <div class="screen" id="authScreen">
-    <div class="screen-inner">
-      <div class="booking-header">
-        <button class="icon-pill" onclick="closeAllScreens()">←</button>
-        <h3>Account</h3>
-        <div style="width:42px;"></div>
-      </div>
-      <div class="auth-box" id="authBox"></div>
+      <div id="ticketsList"></div>
     </div>
   </div>
 
   <script>
-    // PASTE YOUR DEPLOYED GOOGLE APPS SCRIPT WEB APP URL BELOW
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzaeQjAaEQ16qC8MbjIbboychkP7QfVxZxHKZh2qewHLBVGqgESiZsRqfvU1ab_uaxsBg/exec';
-
-    const EVENTS = [
-      {
-        id: 'ev-1',
-        title: 'Startup & Networking Night',
-        venue: 'Dharampeth, Nagpur',
-        date: '15 Feb 2027, 06:30 PM',
-        cat: 'Networking',
-        price: 199,
-        slots: '20/50',
-        img: 'https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=800&q=80',
-        desc: 'Meet founders, creators, and MBA students across Nagpur. Curated icebreakers, pitch lightning rounds, and coffee.'
-      },
-      {
-        id: 'ev-2',
-        title: 'Open Mic: Chai & Poetry',
-        venue: 'Sadar, Nagpur',
-        date: '18 Feb 2027, 07:00 PM',
-        cat: 'Open Mics',
-        price: 99,
-        slots: '30/40',
-        img: 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=800&q=80',
-        desc: 'An intimate acoustic & poetry evening for Nagpur performers, storytellers, and music lovers.'
-      },
-      {
-        id: 'ev-3',
-        title: 'AI & Automation Workshop',
-        venue: 'Bajaj Nagar, Nagpur',
-        date: '21 Feb 2027, 10:30 AM',
-        cat: 'Workshops',
-        price: 299,
-        slots: '18/40',
-        img: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=800&q=80',
-        desc: 'Hands-on session building real-world workflows, dashboards, and AI automations.'
-      },
-      {
-        id: 'ev-4',
-        title: 'Campus Creators Fest',
-        venue: 'Wardha Road, Nagpur',
-        date: '26 Feb 2027, 04:00 PM',
-        cat: 'College',
-        price: 0,
-        slots: '85/120',
-        img: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=800&q=80',
-        desc: 'Inter-college fest featuring creator panels, short-film screenings, and live DJ set.'
-      }
-    ];
-
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec';
+    const FALLBACK_IMG = 'https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=800&q=80';
+    let EVENTS = [];
     let activeCat = 'All';
-    let currentUser = JSON.parse(localStorage.getItem('whn_user') || 'null');
-    let myTickets = JSON.parse(localStorage.getItem('whn_tickets') || '[]');
     let selectedEvent = null;
+    let currentUser = JSON.parse(localStorage.getItem('whn_user') || 'null');
+    const imgCache = {};
 
-    function updateAvatar() {
-      const btn = document.getElementById('avatarBtn');
-      btn.textContent = currentUser ? currentUser.name.charAt(0).toUpperCase() : 'G';
+    if (currentUser) document.getElementById('avatarBtn').textContent = currentUser.name.charAt(0).toUpperCase();
+
+    async function loadEvents() {
+      try {
+        const res = await fetch(APPS_SCRIPT_URL + '?action=getEvents');
+        const data = await res.json();
+        if (data.ok && Array.isArray(data.events) && data.events.length) {
+          EVENTS = data.events;
+        }
+      } catch (e) {}
+      if (!EVENTS.length) {
+        EVENTS = [{
+          id: 'demo-1', title: 'Startup & Networking Night', category: 'Networking',
+          venue: 'Dharampeth, Nagpur', locality: 'Dharampeth', date: '2027-02-15', time: '06:30 PM',
+          price: 199, totalSlots: 50, bookedSlots: 12, imageId: '',
+          description: 'Meet founders, creators, and students across Nagpur.',
+          formSchema: [{ id: 'f1', label: 'Your College / Company', type: 'text', required: true }]
+        }];
+      }
+      renderHome();
+    }
+
+    async function hydrateSheetImage(imageId, imgEl) {
+      if (!imageId || !imgEl) return;
+      if (imgCache[imageId]) { imgEl.src = imgCache[imageId]; return; }
+      try {
+        const res = await fetch(APPS_SCRIPT_URL + '?action=getImage&imageId=' + encodeURIComponent(imageId));
+        const data = await res.json();
+        if (data.ok && data.dataUrl) { imgCache[imageId] = data.dataUrl; imgEl.src = data.dataUrl; }
+      } catch (e) {}
     }
 
     function setCat(cat, el) {
       activeCat = cat;
       document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
-      if (el) el.classList.add('active');
+      el.classList.add('active');
       renderHome();
     }
 
     function renderHome() {
       const q = (document.getElementById('searchInput').value || '').toLowerCase();
-      const filtered = EVENTS.filter(ev => {
-        const matchCat = activeCat === 'All' || ev.cat === activeCat;
-        const matchQ = ev.title.toLowerCase().includes(q) || ev.venue.toLowerCase().includes(q);
-        return matchCat && matchQ;
-      });
+      const filtered = EVENTS.filter(ev =>
+        (activeCat === 'All' || ev.category === activeCat) &&
+        (ev.title.toLowerCase().includes(q) || (ev.venue || '').toLowerCase().includes(q))
+      );
       const grid = document.getElementById('eventsGrid');
       grid.innerHTML = filtered.map(ev => `
         <div class="ev-card" onclick="openDetail('${ev.id}')">
-          <img src="${ev.img}" alt="${ev.title}" />
-          <div class="ev-top">
-            <span class="slot-badge">${ev.slots}</span>
-            <button class="heart-btn" onclick="event.stopPropagation()">♡</button>
-          </div>
+          <img id="evimg-${ev.id}" src="${imgCache[ev.imageId] || FALLBACK_IMG}" />
+          <div class="ev-top"><span class="slot-badge">${ev.bookedSlots || 0}/${ev.totalSlots || 50}</span></div>
           <div class="ev-bottom">
             <div class="ev-name">${ev.title}</div>
             <div class="ev-meta">${ev.price === 0 ? 'FREE' : '₹' + ev.price}</div>
           </div>
         </div>
       `).join('');
+      filtered.forEach(ev => { if (ev.imageId) hydrateSheetImage(ev.imageId, document.getElementById('evimg-' + ev.id)); });
     }
 
-    function closeAllScreens() {
-      document.querySelectorAll('.screen').forEach(s => s.classList.remove('open'));
-    }
+    function closeScreens() { document.querySelectorAll('.screen').forEach(s => s.classList.remove('open')); }
 
     function openDetail(id) {
       selectedEvent = EVENTS.find(e => e.id === id);
       if (!selectedEvent) return;
       document.getElementById('detailContent').innerHTML = `
         <div class="detail-hero">
-          <img src="${selectedEvent.img}" />
-          <div class="detail-nav">
-            <button class="icon-pill" onclick="closeAllScreens()">←</button>
-            <div class="top-actions">
-              <button class="icon-pill">🔖</button>
-              <button class="icon-pill">↗</button>
-            </div>
-          </div>
+          <img id="detImg" src="${imgCache[selectedEvent.imageId] || FALLBACK_IMG}" />
+          <div class="detail-nav"><button class="icon-pill" onclick="closeScreens()">←</button></div>
         </div>
         <div class="detail-body">
-          <div class="tag-row">
-            <span class="tag-chip">${selectedEvent.cat}</span>
-            <span class="tag-chip">Nagpur</span>
-          </div>
-          <h1 style="font-size:24px;font-weight:800;">${selectedEvent.title}</h1>
-          <p style="font-size:13px;color:var(--muted);margin-top:8px;line-height:1.5;">${selectedEvent.desc}</p>
-          <div class="info-card">
-            <div class="info-icon">📍</div>
-            <div>
-              <div style="font-size:14px;font-weight:600;">${selectedEvent.venue}</div>
-              <div style="font-size:12px;color:var(--muted);">View on Nagpur Activity Map</div>
-            </div>
-          </div>
-          <div class="info-card">
-            <div class="info-icon">📅</div>
-            <div>
-              <div style="font-size:14px;font-weight:600;">${selectedEvent.date}</div>
-              <div style="font-size:12px;color:var(--muted);">View full schedule & timeline</div>
-            </div>
+          <h1 style="font-size:23px;font-weight:800;">${selectedEvent.title}</h1>
+          <p style="font-size:13px;color:var(--muted);margin:8px 0 14px;line-height:1.5;">${selectedEvent.description || ''}</p>
+          <div class="summary-card" style="margin:10px 0;">
+            <div class="sum-row"><span>Venue</span><span style="color:#fff;">${selectedEvent.venue}</span></div>
+            <div class="sum-row"><span>Date & Time</span><span style="color:#fff;">${selectedEvent.date} ${selectedEvent.time || ''}</span></div>
+            <div class="sum-row"><span>Slots</span><span style="color:#fff;">${selectedEvent.bookedSlots || 0} / ${selectedEvent.totalSlots || 50}</span></div>
           </div>
         </div>
         <div class="sticky-cta">
-          <div>
-            <div style="font-size:11px;color:var(--muted);">Ticket Price</div>
-            <div style="font-size:22px;font-weight:800;">${selectedEvent.price === 0 ? 'FREE' : '₹' + selectedEvent.price}</div>
-          </div>
+          <div><div style="font-size:11px;color:var(--muted);">Ticket</div><div style="font-size:22px;font-weight:800;">${selectedEvent.price === 0 ? 'FREE' : '₹' + selectedEvent.price}</div></div>
           <button class="btn-amber" onclick="openBooking()">Book Events</button>
         </div>
       `;
+      if (selectedEvent.imageId) hydrateSheetImage(selectedEvent.imageId, document.getElementById('detImg'));
       document.getElementById('detailScreen').classList.add('open');
     }
 
     function openBooking() {
-      if (!currentUser) {
-        closeAllScreens();
-        openAuth('register');
-        return;
-      }
+      if (!currentUser) { window.location.href = 'login.html'; return; }
       const fee = selectedEvent.price > 0 ? Math.round(selectedEvent.price * 0.08) : 0;
       const total = selectedEvent.price + fee;
+      const fieldsHtml = (selectedEvent.formSchema || []).map(f => {
+        const req = f.required ? 'required' : '';
+        if (f.type === 'textarea') return `<div class="field"><label>${f.label}</label><textarea data-label="${f.label}" ${req}></textarea></div>`;
+        if (f.type === 'select') {
+          const opts = (f.options || 'Option 1,Option 2').split(',').map(o => `<option>${o.trim()}</option>`).join('');
+          return `<div class="field"><label>${f.label}</label><select data-label="${f.label}" ${req}>${opts}</select></div>`;
+        }
+        return `<div class="field"><label>${f.label}</label><input type="${f.type || 'text'}" data-label="${f.label}" ${req} /></div>`;
+      }).join('');
+
       document.getElementById('bookingContent').innerHTML = `
-        <div class="booking-header">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:20px;">
           <button class="icon-pill" onclick="openDetail('${selectedEvent.id}')">←</button>
           <h3>Booking</h3>
-          <button class="icon-pill">i</button>
+          <div style="width:42px;"></div>
         </div>
-        <div class="summary-card" style="display:flex;gap:14px;align-items:center;">
-          <img src="${selectedEvent.img}" style="width:62px;height:62px;border-radius:14px;object-fit:cover;" />
-          <div>
-            <div style="font-size:15px;font-weight:700;">${selectedEvent.title}</div>
-            <div style="font-size:12px;color:var(--muted);margin-top:3px;">${selectedEvent.venue}</div>
-          </div>
-        </div>
-        <div style="padding:0 20px 8px;font-size:14px;font-weight:600;">Ticket Summary</div>
         <div class="summary-card">
-          <div class="sum-row"><span>Date & Time</span><span style="color:#fff;">${selectedEvent.date}</span></div>
-          <div class="sum-row"><span>Attendee</span><span style="color:#fff;">${currentUser.name}</span></div>
-          <div class="sum-row"><span>Number of Tickets</span><span style="color:#fff;">1 Ticket</span></div>
+          <div style="font-size:15px;font-weight:700;">${selectedEvent.title}</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;">${selectedEvent.venue} · ${selectedEvent.date}</div>
         </div>
-        <div style="padding:0 20px 8px;font-size:14px;font-weight:600;">Payment Summary</div>
+        ${fieldsHtml ? `<div class="summary-card"><h4 style="margin-bottom:12px;font-size:14px;">Registration Details</h4><div id="dynForm">${fieldsHtml}</div></div>` : ''}
         <div class="summary-card">
           <div class="sum-row"><span>Subtotal</span><span>₹${selectedEvent.price}</span></div>
           <div class="sum-row"><span>Service Charge (8%)</span><span>₹${fee}</span></div>
           <div class="sum-row total"><span>Total</span><span>₹${total}</span></div>
         </div>
-        <div style="padding:10px 20px;">
-          <button class="btn-amber full" onclick="confirmBooking(${total})">${total === 0 ? 'Confirm Free Ticket' : 'Pay Now'}</button>
-        </div>
+        <div style="padding:10px 20px;"><button class="btn-amber full" onclick="confirmBooking(${selectedEvent.price}, ${fee})">${total === 0 ? 'Confirm Free Ticket' : 'Pay & Confirm'}</button></div>
       `;
       document.getElementById('detailScreen').classList.remove('open');
       document.getElementById('bookingScreen').classList.add('open');
     }
 
-    async function confirmBooking(total) {
-      let bookingId = 'WHN-2027-' + Math.floor(10000 + Math.random() * 90000);
-      try {
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: 'POST',
-          body: JSON.stringify({
-            action: 'book',
-            eventId: selectedEvent.id,
-            eventTitle: selectedEvent.title,
-            userEmail: currentUser.email,
-            userName: currentUser.name,
-            tickets: 1,
-            total
-          })
-        });
-        const data = await res.json();
-        if (data.ok && data.bookingId) bookingId = data.bookingId;
-      } catch (e) {}
-
-      myTickets.unshift({
-        bookingId,
-        title: selectedEvent.title,
-        venue: selectedEvent.venue,
-        date: selectedEvent.date,
-        total
+    async function confirmBooking(subtotal, fee) {
+      const answers = {};
+      document.querySelectorAll('#dynForm [data-label]').forEach(el => { answers[el.dataset.label] = el.value; });
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'book', eventId: selectedEvent.id, eventTitle: selectedEvent.title,
+          userEmail: currentUser.email, userName: currentUser.name, tickets: 1, subtotal, fee, answers
+        })
       });
-      localStorage.setItem('whn_tickets', JSON.stringify(myTickets));
-      closeAllScreens();
-      openTickets();
+      const data = await res.json();
+      if (data.ok) { closeScreens(); openTickets(); } else alert(data.error || 'Booking failed');
     }
 
-    function openTickets() {
-      const list = document.getElementById('ticketsList');
-      if (!myTickets.length) {
-        list.innerHTML = `<div class="summary-card" style="text-align:center;color:var(--muted);">No tickets yet. Explore Nagpur events and book your spot!</div>`;
-      } else {
-        list.innerHTML = myTickets.map((t, idx) => `
-          <div class="summary-card" style="margin:0 0 14px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span class="tag-chip" style="border-color:var(--amber);color:var(--amber);">CONFIRMED</span>
-              <span style="font-size:11px;color:var(--muted);">${t.bookingId}</span>
-            </div>
-            <h3 style="margin-top:10px;font-size:16px;">${t.title}</h3>
-            <p style="font-size:12px;color:var(--muted);margin:4px 0 14px;">${t.date} · ${t.venue}</p>
-            <div id="qr-${idx}" style="background:#fff;padding:10px;border-radius:12px;width:fit-content;margin:auto;"></div>
-          </div>
-        `).join('');
-        myTickets.forEach((t, idx) => {
-          new QRCode(document.getElementById(`qr-${idx}`), { text: t.bookingId, width: 120, height: 120 });
-        });
-      }
+    async function openTickets() {
+      if (!currentUser) { window.location.href = 'login.html'; return; }
       document.getElementById('ticketsScreen').classList.add('open');
-    }
-
-    function openAuth(mode = 'login') {
-      const box = document.getElementById('authBox');
-      if (currentUser) {
-        box.innerHTML = `
-          <h2 style="font-size:20px;">Hi, ${currentUser.name}</h2>
-          <p style="font-size:13px;color:var(--muted);margin:6px 0 18px;">${currentUser.email}</p>
-          <button class="btn-amber full" onclick="localStorage.removeItem('whn_user');currentUser=null;updateAvatar();openAuth('login');">Log Out</button>
-        `;
-      } else {
-        box.innerHTML = `
-          <h2 style="font-size:21px;font-weight:800;">What's Happening Nagpur</h2>
-          <p style="font-size:12px;color:var(--muted);margin-top:4px;">Register to receive your login password directly in your email inbox.</p>
-          <div class="auth-tabs">
-            <button class="auth-tab ${mode==='login'?'active':''}" onclick="openAuth('login')">Login</button>
-            <button class="auth-tab ${mode==='register'?'active':''}" onclick="openAuth('register')">Register</button>
+      const list = document.getElementById('ticketsList');
+      list.innerHTML = '<div class="summary-card">Loading your tickets...</div>';
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'getMyTickets', userEmail: currentUser.email })
+      });
+      const data = await res.json();
+      if (!data.ok || !data.tickets.length) { list.innerHTML = '<div class="summary-card">No tickets booked yet.</div>'; return; }
+      list.innerHTML = data.tickets.map((t, i) => `
+        <div class="summary-card">
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--amber);font-weight:700;">
+            <span>${t.status}</span><span>${t.bookingId}</span>
           </div>
-          ${mode === 'register' ? `
-            <div class="field"><label>Full Name</label><input id="regName" placeholder="Aviral Pathak" /></div>
-            <div class="field"><label>Email</label><input id="regEmail" type="email" placeholder="you@gmail.com" /></div>
-            <div class="field"><label>Locality (Optional)</label><input id="regLoc" placeholder="Dharampeth, Nagpur" /></div>
-            <button class="btn-amber full" onclick="submitRegister()">Register & Email Password</button>
-          ` : `
-            <div class="field"><label>Email</label><input id="logEmail" type="email" placeholder="you@gmail.com" /></div>
-            <div class="field"><label>Password (from your email)</label><input id="logPwd" type="password" placeholder="Enter password" /></div>
-            <button class="btn-amber full" onclick="submitLogin()">Login</button>
-          `}
-          <div id="authToast" class="toast"></div>
-        `;
-      }
-      document.getElementById('authScreen').classList.add('open');
+          <h3 style="margin:8px 0;">${t.eventTitle}</h3>
+          <div id="qr-${i}" style="background:#fff;padding:10px;border-radius:12px;width:fit-content;margin:10px auto;"></div>
+        </div>
+      `).join('');
+      data.tickets.forEach((t, i) => new QRCode(document.getElementById('qr-' + i), { text: t.bookingId, width: 110, height: 110 }));
     }
 
-    async function submitRegister() {
-      const toast = document.getElementById('authToast');
-      const name = document.getElementById('regName').value.trim();
-      const email = document.getElementById('regEmail').value.trim();
-      const locality = document.getElementById('regLoc').value.trim();
-      if (!name || !email) { toast.className='toast err'; toast.textContent='Enter name and email.'; return; }
-      toast.className='toast ok'; toast.textContent='Creating account & emailing your password...';
-      try {
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'register', name, email, locality })
-        });
-        const data = await res.json();
-        if (data.ok) {
-          toast.className='toast ok';
-          toast.textContent = data.message;
-        } else {
-          toast.className='toast err';
-          toast.textContent = data.error || 'Registration failed.';
-        }
-      } catch (e) {
-        toast.className='toast err';
-        toast.textContent = 'Connection error. Please verify your Apps Script Web App URL.';
-      }
-    }
-
-    async function submitLogin() {
-      const toast = document.getElementById('authToast');
-      const email = document.getElementById('logEmail').value.trim();
-      const password = document.getElementById('logPwd').value.trim();
-      if (!email || !password) { toast.className='toast err'; toast.textContent='Enter email and password.'; return; }
-      toast.className='toast ok'; toast.textContent='Verifying...';
-      try {
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'login', email, password })
-        });
-        const data = await res.json();
-        if (data.ok && data.user) {
-          currentUser = data.user;
-          localStorage.setItem('whn_user', JSON.stringify(currentUser));
-          updateAvatar();
-          closeAllScreens();
-        } else {
-          toast.className='toast err';
-          toast.textContent = data.error || 'Invalid credentials.';
-        }
-      } catch (e) {
-        toast.className='toast err';
-        toast.textContent = 'Connection error. Please verify your Apps Script Web App URL.';
-      }
-    }
-
-    updateAvatar();
-    renderHome();
+    loadEvents();
   </script>
 </body>
 </html>
